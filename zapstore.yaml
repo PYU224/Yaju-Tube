@@ -1,0 +1,54 @@
+# Zapstore掲載用の設定（公開は zsp publish）
+# 仕様: https://github.com/zapstore/zsp
+# 秘密鍵（nsec）や署名用の鍵はここに書かず、環境変数で渡すこと
+
+# APKと更新内容は、GitHubの最新リリースから取得する
+repository: https://github.com/PYU224/Yaju-Tube
+match: '^Yaju-Tube-v[0-9.]+\.apk$'
+
+name: Yaju-Tube
+summary: A lightweight, open-source PeerTube video player
+description: |
+  Yaju-Tube is a lightweight, open-source PeerTube player for Android. It started because the official app was too heavy to use comfortably.
+
+  **Features**
+
+  - Browse, search and sort videos on any PeerTube instance
+  - Add several instances and choose your default
+  - Resume videos from your watch history
+  - Save videos to a playlist, with import and export
+  - Log in and upload videos to your own channel
+  - List and grid layouts, with light, dark and other themes
+  - English, Japanese and German
+
+  The app comes from a Japanese internet meme community, and its default instance, 810video.com, hosts user-submitted videos that may not suit everyone. You can change the default instance in the settings.
+
+  ---
+
+  軽量なオープンソースのPeerTube再生アプリです。公式アプリが重くて使いづらかったことから作りました。
+
+  **主な機能**
+
+  - 好きなPeerTubeインスタンスの動画を閲覧、検索、並び替え
+  - 複数のインスタンスを登録し、デフォルトを選択
+  - 視聴履歴から続きを再生
+  - マイリストへの保存と、書き出し・読み込み
+  - ログインして自分のチャンネルに動画をアップロード
+  - リスト表示とグリッド表示、ライトやダークなどのテーマ
+  - 日本語、英語、ドイツ語に対応
+
+  日本のネットミームのコミュニティから生まれたアプリです。初期設定の接続先810video.comには利用者が投稿した動画が並び、人によっては合わない内容も含まれます。接続先は設定画面で変更できます。
+license: MIT
+website: https://lit.link/pyu224
+tags: [peertube, video, player, fediverse]
+
+icon: ./fastlane/metadata/android/en-US/images/icon.png
+images:
+  - ./zapstore/screenshots/1-list.png
+  - ./zapstore/screenshots/2-player.png
+  - ./zapstore/screenshots/3-grid.png
+  - ./zapstore/screenshots/4-history.png
+  - ./zapstore/screenshots/5-playlist.png
+
+# 掲載内容はすべてこのファイルに書くため、外部からの補完はしない
+metadata_sources: []
