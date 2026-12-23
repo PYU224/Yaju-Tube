@@ -11,11 +11,22 @@ export interface SavedVideoRef {
   instanceUrl: string;
 }
 
+// 大きさ違いのサムネイル。fileUrl は絶対URL
+export interface VideoThumbnail {
+  width?: number | null;
+  height?: number | null;
+  aspectRatio?: string | null;
+  fileUrl: string;
+}
+
 export interface Video {
   uuid: string;
   name: string;
   description?: string;
-  thumbnailPath: string;
+  // 画像を外部ストレージに置くサーバーでは null になる（thumbnails を使う）
+  thumbnailPath: string | null;
+  previewPath?: string | null;
+  thumbnails?: VideoThumbnail[];
   channel: {
     name: string;
     displayName?: string;

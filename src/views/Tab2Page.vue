@@ -95,7 +95,7 @@
             >
               <ion-thumbnail slot="start">
                 <img
-                  :src="getThumbnailUrl(item.thumbnailPath)"
+                  :src="getThumbnailUrl(item, 280)"
                   :alt="item.name"
                   loading="lazy"
                   @error="onImageError"
@@ -121,7 +121,7 @@
           >
             <ion-card>
               <img 
-                :src="getThumbnailUrl(video.thumbnailPath)"
+                :src="getThumbnailUrl(video, 640)"
                 :alt="video.name"
                 loading="lazy"
                 @error="onImageError"
@@ -201,6 +201,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import '../theme/variables.css';
 import API from '@/api';
+import { pickThumbnail, resolveThumbnailUrl, showPlaceholder } from '@/utils/thumbnail';
 import { storeToRefs } from 'pinia';
 import { grid, list } from 'ionicons/icons';
 import { RecycleScroller } from 'vue-virtual-scroller';
@@ -248,13 +249,12 @@ const onSortChange = () => refresh();
 const onFilterChange = () => refresh();
 
 const onImageError = (event: Event) => {
-  const img = event.target as HTMLImageElement;
-  img.src = '/placeholder.png';
-  img.alt = t('aria.thumbnailNotAvailable');
+  showPlaceholder(event);
+  (event.target as HTMLImageElement).alt = t('aria.thumbnailNotAvailable');
 };
 
-const getThumbnailUrl = (path: string) =>
-  `https://${instanceStore.selectedInstanceUrl}${path}`;
+const getThumbnailUrl = (video: Video, minWidth: number) =>
+  resolveThumbnailUrl(pickThumbnail(video, minWidth), instanceStore.selectedInstanceUrl);
 
 // 🆕 直近に発行したリクエストの通し番号。
 // loadVideos は検索欄の入力（ionInputでキー入力ごと）・ソート・フィルタ・ページ

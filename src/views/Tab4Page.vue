@@ -33,7 +33,8 @@
               <ion-item button @click="goToVideo(item)">
                 <ion-thumbnail slot="start">
                   <img
-                    :src="getThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    :src="resolveThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    @error="showPlaceholder"
                     :alt="item.videoName"
                     loading="lazy"
                   />
@@ -73,7 +74,8 @@
               <ion-item button @click="goToVideo(item)">
                 <ion-thumbnail slot="start">
                   <img
-                    :src="getThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    :src="resolveThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    @error="showPlaceholder"
                     :alt="item.videoName"
                     loading="lazy"
                   />
@@ -112,7 +114,8 @@
               <ion-item button @click="goToVideo(item)">
                 <ion-thumbnail slot="start">
                   <img
-                    :src="getThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    :src="resolveThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    @error="showPlaceholder"
                     :alt="item.videoName"
                     loading="lazy"
                   />
@@ -151,7 +154,8 @@
               <ion-item button @click="goToVideo(item)">
                 <ion-thumbnail slot="start">
                   <img
-                    :src="getThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    :src="resolveThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    @error="showPlaceholder"
                     :alt="item.videoName"
                     loading="lazy"
                   />
@@ -190,7 +194,8 @@
               <ion-item button @click="goToVideo(item)">
                 <ion-thumbnail slot="start">
                   <img
-                    :src="getThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    :src="resolveThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                    @error="showPlaceholder"
                     :alt="item.videoName"
                     loading="lazy"
                   />
@@ -245,15 +250,11 @@ import { useHistoryStore } from '@/stores/historyStore';
 import type { HistoryItem } from '@/stores/historyStore';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { resolveThumbnailUrl, showPlaceholder } from '@/utils/thumbnail';
 
 const historyStore = useHistoryStore();
 const router = useRouter();
 const { t } = useI18n();
-
-// サムネイルURLを取得
-const getThumbnailUrl = (path: string, instanceUrl: string) => {
-  return `https://${instanceUrl}${path}`;
-};
 
 // 動画に移動
 const goToVideo = (item: HistoryItem) => {

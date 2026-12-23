@@ -408,6 +408,17 @@ async function ensureValidToken(): Promise<void> {
   });
 }
 
+// サーバー側でトークンが無効化されていた（401）場合は、再ログインを促してtrueを返す。
+// 中断したアップロードの記録は残るので、ログインし直せば再開・破棄できる。
+function handleInvalidSession(err: unknown): boolean {
+  const status = (err as { response?: { status?: number } })?.response?.status;
+  if (status !== 401) return false;
+  authStore.logout();
+  resetUploadState();
+  loginError.value = t('auth.sessionExpired');
+  return true;
+}
+
 async function onStartUpload() {
   // Re-entry guard: a double tap must not start two sessions. Start is also
   // disabled while a pending upload exists (resolve it via Resume/Discard first).
@@ -504,8 +515,8 @@ async function onStartUpload() {
     uploadedPrivacy.value = uploadPrivacy;
     uploadStore.clearPending(authStore.host as string, authStore.username ?? '');
     currentUploadId = null;
-  } catch {
-    uploadError.value = t('upload.failed');
+  } catch (err) {
+    if (!handleInvalidSession(err)) uploadError.value = t('upload.failed');
   } finally {
     uploading.value = false;
   }
@@ -554,8 +565,8 @@ async function onResume() {
     uploadedPrivacy.value = pending.privacy as VideoPrivacy;
     uploadStore.clearPending(pending.host, pending.username);
     currentUploadId = null;
-  } catch {
-    uploadError.value = t('upload.failed');
+  } catch (err) {
+    if (!handleInvalidSession(err)) uploadError.value = t('upload.failed');
   } finally {
     uploading.value = false;
   }
@@ -595,7 +606,7 @@ async function discardPending() {
       if (status === 404) {
         // Already gone server-side — safe to drop the local record.
         uploadStore.clearPending(pending.host, pending.username);
-      } else {
+      } else if (!handleInvalidSession(err)) {
         // Keep the pending record so the user still has a resume/discard path.
         uploadError.value = t('upload.failed');
       }

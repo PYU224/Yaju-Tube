@@ -33,4 +33,19 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
+// パスワード変更やサーバー更新でトークンが無効化されると、有効期限内でも401が
+// 返り、公開動画の一覧まで見られなくなる。その場合はトークン無しでやり直す。
+API.interceptors.response.use(undefined, (error: unknown) => {
+  if (
+    axios.isAxiosError(error) &&
+    error.response?.status === 401 &&
+    error.config?.headers.Authorization
+  ) {
+    error.config.headers.delete('Authorization');
+    // API ではなく axios を使い、上のインターセプターで再び付くのを避ける
+    return axios.request(error.config);
+  }
+  return Promise.reject(error);
+});
+
 export default API;

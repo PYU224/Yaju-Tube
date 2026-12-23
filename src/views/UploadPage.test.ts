@@ -407,6 +407,29 @@ describe('UploadPage', () => {
     )
   })
 
+  it('asks to log in again when the server rejects the token during an upload', async () => {
+    vi.mocked(peertube.uploadVideo).mockRejectedValue({ response: { status: 401 } })
+    const { wrapper, authStore } = await mountUploadPage(({ authStore }) => {
+      authStore.setSession({
+        accessToken: 'revoked',
+        username: 'yaju',
+        host: '810video.com',
+        channels: [channel()],
+      })
+    })
+
+    const input = wrapper.get('[data-testid="file-input"]')
+    Object.defineProperty(input.element, 'files', {
+      value: [new File(['x'], 'clip.mp4', { type: 'video/mp4' })],
+    })
+    await input.trigger('change')
+    await wrapper.get('[aria-label="start-upload"]').trigger('click')
+    await flushPromises()
+
+    expect(authStore.isLoggedIn).toBe(false)
+    expect(wrapper.get('.login-error').text()).toBe(i18n.global.t('auth.sessionExpired'))
+  })
+
   it('resumes a pending upload once the matching file is re-selected', async () => {
     mockedResumeUpload.mockResolvedValue({ uuid: 'resumed-uuid' })
 

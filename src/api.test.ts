@@ -1,4 +1,4 @@
-import type { AxiosRequestHeaders, AxiosResponse } from 'axios'
+import { AxiosError, type AxiosRequestHeaders, type AxiosResponse } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import API from './api'
@@ -78,6 +78,29 @@ describe('API client', () => {
     const headers = await getCapturedHeaders('https://peertube.example/api/v1/videos')
 
     expect(headers.Authorization).toBeUndefined()
+  })
+
+  it('retries without the token when the server has invalidated it', async () => {
+    useAuthStore().setSession({
+      accessToken: 'revoked',
+      username: 'yaju',
+      host: 'peertube.example',
+      channels: [],
+    })
+    const sent: unknown[] = []
+
+    const response = await API.get('https://peertube.example/api/v1/videos', {
+      adapter: async (config): Promise<AxiosResponse> => {
+        const authorization = config.headers.Authorization
+        sent.push(authorization)
+        const result = { config, data: 'list', headers: {}, status: authorization ? 401 : 200, statusText: '' }
+        if (authorization) throw new AxiosError('Unauthorized', undefined, config, null, result)
+        return result
+      },
+    })
+
+    expect(sent).toEqual(['Bearer revoked', undefined])
+    expect(response.data).toBe('list')
   })
 
   it('does not add Authorization when there is no session', async () => {

@@ -76,6 +76,7 @@ import { PeerTubePlayer } from '@/utils/peerTubePlayer';
 import { marked } from 'marked';
 import { useI18n } from 'vue-i18n';
 import { sanitizeHtml } from '@/utils/sanitize';
+import { pickThumbnail } from '@/utils/thumbnail';
 import '../theme/variables.css';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { Capacitor } from '@capacitor/core';
@@ -208,7 +209,7 @@ const togglePlaylistItem = () => {
   playlistStore.addToPlaylist({
     videoId: video.value.uuid,
     videoName: video.value.name,
-    thumbnailPath: video.value.thumbnailPath || video.value.previewPath || '',
+    thumbnailPath: pickThumbnail(video.value, 280),
     channelName: getVideoChannelName(),
     instanceUrl: embedInstanceUrl.value
   });
@@ -219,7 +220,7 @@ const addToHistory = () => {
   historyStore.addToHistory({
     videoId: video.value.uuid,
     videoName: video.value.name,
-    thumbnailPath: video.value.thumbnailPath || video.value.previewPath || '',
+    thumbnailPath: pickThumbnail(video.value, 280),
     channelName: getVideoChannelName(),
     instanceUrl: embedInstanceUrl.value
   });
