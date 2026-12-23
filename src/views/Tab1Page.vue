@@ -39,6 +39,13 @@ const selectInstance = (url: string) => {
     </ion-header>
     <ion-content>
       <ion-list>
+        <ion-item
+          v-if="!instanceStore.isDefaultInstanceSaved"
+          button
+          @click="selectInstance(instanceStore.defaultInstanceUrl)"
+        >
+          <ion-label>{{ instanceStore.defaultInstanceUrl }}</ion-label>
+        </ion-item>
         <ion-item-sliding
           v-for="instance in instanceStore.instances" :key="instance.url" 
         >

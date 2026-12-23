@@ -166,8 +166,7 @@ describe('Tab5Page', () => {
     await wrapper.get('[role="button"]').trigger('click')
     await flushPromises()
 
-    expect(sessionStorage.getItem('tempInstanceUrl')).toBe('810video.com')
-    expect(router.currentRoute.value.fullPath).toBe('/tabs/video/video-1')
+    expect(router.currentRoute.value.fullPath).toBe('/tabs/video/video-1?instance=810video.com')
 
     const deleteButton = wrapper
       .findAll('button')

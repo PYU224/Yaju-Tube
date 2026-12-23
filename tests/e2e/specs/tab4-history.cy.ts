@@ -1,12 +1,14 @@
 import {
+  DEFAULT_HOST,
   PRIMARY_HOST,
-  expectSessionItem,
   expectStored,
   makeHistoryItem,
   makeVideo,
   stubEmbed,
   stubThumbnails,
   stubVideoDetail,
+  stubVideoList,
+  videoListBody,
 } from '../support/helpers'
 
 const MINUTE = 60 * 1000
@@ -188,7 +190,27 @@ describe('tab4 watch history', () => {
     cy.get('iframe')
       .should('have.attr', 'src')
       .and('contain', `https://${PRIMARY_HOST}/videos/embed/h-today`)
-    expectSessionItem('tempInstanceUrl', null)
+  })
+
+  it('does not carry the instance over to a video opened from the list later', () => {
+    stubVideoDetail(makeVideo({ uuid: 'h-today', name: 'Today Video' }))
+    stubEmbed()
+    stubVideoList(videoListBody([makeVideo({ uuid: 'list-video', name: 'List Video' })]), DEFAULT_HOST)
+    stubVideoDetail(makeVideo({ uuid: 'list-video' }), DEFAULT_HOST, 'listDetail')
+    stubEmbed(DEFAULT_HOST)
+
+    cy.visitApp('/tabs/tab4', { history: seededHistory() })
+
+    // 一度開いて履歴へ戻り、キャッシュ済みの同じ動画をもう一度開く
+    cy.contains('ion-item', 'Today Video').click()
+    cy.wait('@videoDetail')
+    cy.tabButton('tab4').click()
+    cy.contains('ion-item', 'Today Video').click()
+    cy.location('pathname').should('eq', '/tabs/video/h-today')
+
+    cy.tabButton('tab2').click()
+    cy.contains('ion-item', 'List Video').click()
+    cy.wait('@listDetail')
   })
 
   it('keeps at most one hundred entries when a new video is watched', () => {
@@ -204,9 +226,8 @@ describe('tab4 watch history', () => {
     stubVideoDetail(makeVideo())
     stubEmbed()
 
-    cy.visitApp('/tabs/video/vid-0001', {
+    cy.visitApp(`/tabs/video/vid-0001?instance=${PRIMARY_HOST}`, {
       history: full,
-      session: { tempInstanceUrl: PRIMARY_HOST },
     })
     cy.wait('@videoDetail')
 

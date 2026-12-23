@@ -221,7 +221,7 @@ describe('Tab4Page', () => {
       expect(item).toBeTruthy()
       await item?.trigger('click')
       await flushPromises()
-      expect(router.currentRoute.value.fullPath).toBe(route)
+      expect(router.currentRoute.value.path).toBe(route)
     }
   })
 
@@ -266,8 +266,7 @@ describe('Tab4Page', () => {
     await wrapper.get('[role="button"]').trigger('click')
     await flushPromises()
 
-    expect(sessionStorage.getItem('tempInstanceUrl')).toBe('video.example')
-    expect(router.currentRoute.value.fullPath).toBe('/tabs/video/resume-video')
+    expect(router.currentRoute.value.fullPath).toBe('/tabs/video/resume-video?instance=video.example')
   })
 
   it('removes individual history entries', async () => {

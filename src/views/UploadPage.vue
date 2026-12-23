@@ -634,8 +634,10 @@ async function onCancel() {
 }
 
 function onViewVideo() {
-  sessionStorage.setItem('tempInstanceUrl', authStore.host as string);
-  router.push(`/tabs/video/${uploadedUuid.value}`);
+  router.push({
+    path: `/tabs/video/${uploadedUuid.value}`,
+    query: { instance: authStore.host as string },
+  });
 }
 </script>
 

@@ -1,7 +1,6 @@
 import {
   PRIMARY_HOST,
   SECOND_HOST,
-  expectSessionItem,
   expectStored,
   makePlaylistItem,
   makeVideo,
@@ -88,7 +87,6 @@ describe('tab5 playlist', () => {
       cy.get('iframe')
         .should('have.attr', 'src')
         .and('contain', `https://${SECOND_HOST}/videos/embed/p-0002`)
-      expectSessionItem('tempInstanceUrl', null)
     })
   })
 

@@ -35,7 +35,7 @@
                 >
                   <ion-select-option value="-publishedAt">{{ $t('sort.newest') }}</ion-select-option>
                   <ion-select-option value="-views">{{ $t('sort.views_desc') }}</ion-select-option>
-                  <ion-select-option value="hot">{{ $t('sort.hot') }}</ion-select-option>
+                  <ion-select-option value="-hot">{{ $t('sort.hot') }}</ion-select-option>
                   <ion-select-option value="-likes">{{ $t('sort.likes_desc') }}</ion-select-option>
                 </ion-select>
 

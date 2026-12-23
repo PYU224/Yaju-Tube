@@ -162,6 +162,7 @@ async function mountVideoPlayerPage(
     instanceStore: ReturnType<typeof useInstanceStore>
     playlistStore: ReturnType<typeof usePlaylistStore>
   }) => void,
+  initialPath = '/tabs/video/video-1',
 ) {
   const pinia = createPinia()
   setActivePinia(pinia)
@@ -174,7 +175,7 @@ async function mountVideoPlayerPage(
     { path: '/tabs/tab2', component: { template: '<div />' } },
     { path: '/tabs/video/:videoId', component: VideoPlayerPage },
   ])
-  await router.push('/tabs/video/video-1')
+  await router.push(initialPath)
   await router.isReady()
 
   const wrapper = mount(VideoPlayerPage, {
@@ -243,8 +244,6 @@ describe('VideoPlayerPage', () => {
         lock: screenOrientationLock,
       },
     })
-    sessionStorage.setItem('tempInstanceUrl', 'history.example')
-
     const { historyStore, wrapper } = await mountVideoPlayerPage(({ historyStore }) => {
       historyStore.history = [
         {
@@ -258,14 +257,13 @@ describe('VideoPlayerPage', () => {
           duration: 120,
         },
       ]
-    })
+    }, '/tabs/video/video-1?instance=history.example')
 
     expect(axios.get).toHaveBeenCalledWith('https://history.example/api/v1/videos/video-1', { timeout: 10000 })
     expect(wrapper.get('h1').text()).toBe('Playable PeerTube Video')
     // 続きから再生: 埋め込みURLの start パラメータで頭出しする（再生開始前でも確実に効く）。
     // api=1 で埋め込みJavaScript APIを有効化しないと seek も再生位置保存も動かない
     expect(wrapper.get('iframe').attributes('src')).toBe('https://history.example/videos/embed/video-1?api=1&start=30')
-    expect(sessionStorage.getItem('tempInstanceUrl')).toBeNull()
     expect(wrapper.html()).toContain('<strong>PeerTube</strong>')
     expect(wrapper.html()).not.toContain('<script>')
     expect(peerTubeMocks.constructor).toHaveBeenCalledWith(wrapper.get('iframe').element)

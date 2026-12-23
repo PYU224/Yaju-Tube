@@ -86,9 +86,8 @@ describe('tab navigation', () => {
     }).as('videoDetail')
     stubEmbed()
 
-    cy.visitApp('/tabs/video/vid-0001', {
+    cy.visitApp(`/tabs/video/vid-0001?instance=${PRIMARY_HOST}`, {
       instances: [PRIMARY_INSTANCE],
-      session: { tempInstanceUrl: PRIMARY_HOST },
     })
     cy.wait('@videoDetail')
 

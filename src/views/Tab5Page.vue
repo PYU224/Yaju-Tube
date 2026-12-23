@@ -167,8 +167,7 @@ function getThumbnailUrl(path: string, instanceUrl: string) {
 }
 
 function goToVideo(item: PlaylistItem) {
-  sessionStorage.setItem('tempInstanceUrl', item.instanceUrl)
-  router.push(`/tabs/video/${item.videoId}`)
+  router.push({ path: `/tabs/video/${item.videoId}`, query: { instance: item.instanceUrl } })
 }
 
 function removeItem(item: PlaylistItem) {

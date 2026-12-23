@@ -84,7 +84,7 @@ cd android
 
 ## 連絡先
 - リンク集<br>
-https://linksta.cc/@pyu224
+https://lit.link/pyu224
 
 ## ライセンス
 GPL-3.0です。

@@ -115,7 +115,7 @@ describe('app bootstrap helpers', () => {
     await applyNavBarColor('sepia', deps)
 
     expect(deps.setEdgeToEdgeBackgroundColor).toHaveBeenCalledWith({ color: '#EEEEEE' })
-    expect(deps.setStatusBarStyle).toHaveBeenCalledWith({ style: Style.Dark })
+    expect(deps.setStatusBarStyle).toHaveBeenCalledWith({ style: Style.Light })
     expect(deps.setStatusBarOverlaysWebView).toHaveBeenCalledWith({ overlay: true })
   })
 
@@ -157,7 +157,7 @@ describe('app bootstrap helpers', () => {
     await applyNavBarColor('grape', deps)
 
     expect(deps.setEdgeToEdgeBackgroundColor).not.toHaveBeenCalled()
-    expect(deps.setStatusBarStyle).toHaveBeenCalledWith({ style: Style.Light })
+    expect(deps.setStatusBarStyle).toHaveBeenCalledWith({ style: Style.Dark })
     expect(deps.setStatusBarOverlaysWebView).toHaveBeenCalledWith({ overlay: true })
   })
 

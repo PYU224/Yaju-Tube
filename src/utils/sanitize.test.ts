@@ -23,6 +23,18 @@ describe('sanitize utilities', () => {
     expect(document.querySelector('img')?.hasAttribute('onerror')).toBe(false)
   })
 
+  it('blocks markup that could restyle the app or fake an input form', () => {
+    const sanitized = sanitizeHtml(
+      '<p class="x" id="app" style="position:fixed">text</p><style>ion-header{display:none}</style>'
+        + '<form action="https://evil.example"><input type="password"><button>Login</button></form>',
+    )
+    const document = parseHtml(sanitized)
+
+    expect(document.querySelector('style, form, input, button')).toBeNull()
+    expect(document.querySelector('p')?.attributes).toHaveLength(0)
+    expect(document.querySelector('p')?.textContent).toBe('text')
+  })
+
   it('does not register duplicate hooks when initialized repeatedly', () => {
     initializeDOMPurify()
     initializeDOMPurify()

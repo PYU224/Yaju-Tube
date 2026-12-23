@@ -21,7 +21,6 @@ export interface AppState {
   playlist?: Record<string, unknown>[]
   auth?: Record<string, unknown>
   upload?: Record<string, unknown>
-  session?: Record<string, string>
 }
 
 export function seedAppState(win: Window, state: AppState = {}): void {
@@ -44,9 +43,6 @@ export function seedAppState(win: Window, state: AppState = {}): void {
   }
   if (state.upload) {
     win.localStorage.setItem('upload', JSON.stringify(state.upload))
-  }
-  for (const [key, value] of Object.entries(state.session ?? {})) {
-    win.sessionStorage.setItem(key, value)
   }
 }
 
@@ -260,11 +256,5 @@ export function expectStored(key: string, assertion: (value: unknown) => void): 
   cy.window().should((win) => {
     const raw = win.localStorage.getItem(key)
     assertion(raw === null ? null : JSON.parse(raw))
-  })
-}
-
-export function expectSessionItem(key: string, expected: string | null): void {
-  cy.window().should((win) => {
-    expect(win.sessionStorage.getItem(key)).to.eq(expected)
   })
 }
