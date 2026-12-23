@@ -32,3 +32,33 @@ describe('GitHub Actions CI workflow', () => {
     expect(workflow).toContain('path: android/app/build/outputs/apk/debug/*.apk')
   })
 })
+
+describe('GitHub Actions release workflow', () => {
+  const release = readFileSync(
+    new URL('./.github/workflows/release.yml', import.meta.url),
+    'utf8',
+  )
+  const [buildJob, releaseJob] = release.split('\n  release:\n')
+
+  it('runs for version tags and can be started for an existing tag', () => {
+    expect(release).toContain("tags: ['v*']")
+    expect(release).toContain('workflow_dispatch:')
+    expect(buildJob).toContain('./gradlew assembleRelease')
+  })
+
+  it('keeps the signing key out of the job that runs third-party build code', () => {
+    expect(buildJob).not.toContain('secrets.')
+    expect(buildJob).not.toContain('contents: write')
+    expect(releaseJob).toContain('secrets.ANDROID_KEYSTORE_BASE64')
+    expect(releaseJob).not.toMatch(/npm |gradlew /)
+  })
+
+  it('names the APK the way zapstore.yaml looks it up and leaves publishing to a person', () => {
+    const zapstore = readFileSync(new URL('./zapstore.yaml', import.meta.url), 'utf8')
+    const pattern = /^match: '(.+)'$/m.exec(zapstore)?.[1] ?? ''
+
+    expect(releaseJob).toContain('"Yaju-Tube-$TAG.apk"')
+    expect('Yaju-Tube-v1.9.apk').toMatch(new RegExp(pattern))
+    expect(releaseJob).toContain('--draft')
+  })
+})
