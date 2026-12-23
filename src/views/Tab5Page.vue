@@ -59,7 +59,8 @@
             <ion-thumbnail slot="start">
               <img
                 v-if="item.thumbnailPath"
-                :src="getThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                :src="resolveThumbnailUrl(item.thumbnailPath, item.instanceUrl)"
+                @error="showPlaceholder"
                 :alt="item.videoName"
                 loading="lazy"
               />
@@ -125,6 +126,7 @@ import {
   usePlaylistStore,
 } from '@/stores/playlistStore'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { resolveThumbnailUrl, showPlaceholder } from '@/utils/thumbnail'
 
 const playlistStore = usePlaylistStore()
 const settingsStore = useSettingsStore()
@@ -160,10 +162,6 @@ function applyImportedSettings(settings: PlaylistExportSettings) {
   settingsStore.itemsPerPage = settings.itemsPerPage
   settingsStore.changeLanguage(settings.locale)
   settingsStore.setTheme(settings.theme)
-}
-
-function getThumbnailUrl(path: string, instanceUrl: string) {
-  return `https://${instanceUrl}${path}`
 }
 
 function goToVideo(item: PlaylistItem) {
