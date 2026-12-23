@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
 import { useInstanceStore } from '@/stores/instanceStore'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { version } from '../../package.json'
 import Tab3Page from './Tab3Page.vue'
 
 const ionicStubs = {
@@ -32,7 +33,10 @@ const ionicStubs = {
     emits: ['update:modelValue'],
     template: '<input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
   },
-  IonAlert: { template: '<div data-testid="about-alert" />' },
+  IonAlert: {
+    props: ['subHeader'],
+    template: '<div data-testid="about-alert">{{ subHeader }}</div>',
+  },
   ModalComponent: {
     name: 'ModalComponent',
     props: ['isOpen', 'modalType', 'title'],
@@ -118,6 +122,12 @@ describe('Tab3Page', () => {
     expect(settingsStore.notificationsEnabled).toBe(false)
     expect(settingsStore.locale).toBe('de')
     expect(i18n.global.locale.value).toBe('de')
+  })
+
+  it('shows the package version in the about dialog', async () => {
+    const { wrapper } = await mountTab3Page()
+
+    expect(wrapper.get('[data-testid="about-alert"]').text()).toBe(`Ver ${version}`)
   })
 
   it('sets the default instance URL through the default-instance modal', async () => {

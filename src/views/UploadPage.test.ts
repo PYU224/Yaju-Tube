@@ -247,8 +247,7 @@ describe('UploadPage', () => {
     await viewButton.trigger('click')
     await flushPromises()
 
-    expect(sessionStorage.getItem('tempInstanceUrl')).toBe('810video.com')
-    expect(router.currentRoute.value.fullPath).toBe('/tabs/video/uuid-abc')
+    expect(router.currentRoute.value.fullPath).toBe('/tabs/video/uuid-abc?instance=810video.com')
   })
 
   it('rejects a video name shorter than 3 characters', async () => {

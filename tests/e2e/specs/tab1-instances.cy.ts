@@ -1,4 +1,5 @@
 import {
+  DEFAULT_HOST,
   PRIMARY_HOST,
   PRIMARY_INSTANCE,
   SECOND_HOST,
@@ -25,11 +26,12 @@ describe('tab1 instance list', () => {
     cy.contains('ion-item', 'Second Instance').should('be.visible')
   })
 
-  it('renders nothing when no instance has been saved', () => {
+  it('offers only the default instance when none has been saved', () => {
     cy.visitApp('/tabs/tab1')
 
     cy.contains('ion-title', 'インスタンス一覧').should('be.visible')
     cy.get('ion-item-sliding').should('not.exist')
+    cy.contains('ion-item', DEFAULT_HOST).should('be.visible')
   })
 
   it('opens the video list of the selected instance with the default query', () => {
@@ -67,6 +69,12 @@ describe('tab1 instance list', () => {
 
     cy.wait('@secondVideos')
     cy.get('@primaryVideos.all').should('have.length', 1)
+  })
+
+  it('starts on the default instance saved in settings', () => {
+    cy.visitApp('/tabs/tab2', { settings: { defaultInstanceUrl: SECOND_HOST } })
+
+    cy.wait('@secondVideos')
   })
 
   it('restores the saved instances after a reload', () => {

@@ -4,6 +4,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { useInstanceStore } from '@/stores/instanceStore';
 import ModalComponent from '@/components/ModalComponent.vue';
 import { useI18n } from 'vue-i18n';
+import { version } from '../../package.json';
 import '../theme/variables.css';
 
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonSelect, IonSelectOption, IonToggle, IonAlert } from '@ionic/vue';
@@ -92,7 +93,7 @@ onMounted(() => {
         <ion-alert
           trigger="about-alert"
           header="Yaju-Tube"
-          sub-header="Ver 1.7"
+          :sub-header="`Ver ${version}`"
           message="<p>開発：PYU224</p><p>連絡先一覧：<br>https://lit.link/pyu224 </p><p>ライセンス：MIT License</p>"
           cssClass="custom-alert"
         ></ion-alert>

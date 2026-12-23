@@ -257,9 +257,7 @@ const getThumbnailUrl = (path: string, instanceUrl: string) => {
 
 // 動画に移動
 const goToVideo = (item: HistoryItem) => {
-  // インスタンスURLを一時的に保存（動画再生用）
-  sessionStorage.setItem('tempInstanceUrl', item.instanceUrl);
-  router.push(`/tabs/video/${item.videoId}`);
+  router.push({ path: `/tabs/video/${item.videoId}`, query: { instance: item.instanceUrl } });
 };
 
 // 再生進行度を取得

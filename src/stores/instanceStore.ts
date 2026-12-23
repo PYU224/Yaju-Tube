@@ -1,11 +1,28 @@
 // stores/instanceStore.ts
 import { defineStore } from 'pinia';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useSettingsStore } from '@/stores/settingsStore';
+
+const FALLBACK_INSTANCE_URL = '810video.com';
 
 export const useInstanceStore = defineStore('instanceStore', () => {
-  const defaultInstanceUrl = ref('810video.com');
+  const settingsStore = useSettingsStore();
+
+  // 設定画面で保存したデフォルトインスタンス。未設定（空）なら既定値を使う
+  const defaultInstanceUrl = computed(() => settingsStore.defaultInstanceUrl || FALLBACK_INSTANCE_URL);
   const instances = ref<{ name: string; url: string }[]>([]);
   const selectedInstanceUrl = ref<string>(defaultInstanceUrl.value);
+
+  // デフォルトを変更したら、再起動を待たずに接続先も切り替える
+  watch(defaultInstanceUrl, (url) => {
+    selectedInstanceUrl.value = url;
+  });
+
+  // デフォルトが一覧に登録済みか。未登録なら一覧画面で別途表示し、
+  // 他のインスタンスへ切り替えた後も必ず戻れるようにする
+  const isDefaultInstanceSaved = computed(() =>
+    instances.value.some(i => i.url === defaultInstanceUrl.value)
+  );
 
   // ローカルストレージからインスタンスを読み込む
   const loadInstances = () => {
@@ -40,6 +57,7 @@ export const useInstanceStore = defineStore('instanceStore', () => {
     addInstance,
     removeInstance,
     defaultInstanceUrl,
+    isDefaultInstanceSaved,
     selectedInstanceUrl,
   };
 });

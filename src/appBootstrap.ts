@@ -118,7 +118,8 @@ export async function applyNavBarColor(
 
   if (platform === 'android' || platform === 'ios') {
     try {
-      await deps.setStatusBarStyle({ style: isLight ? Style.Dark : Style.Light })
+      // Style.Dark は「暗い背景用の明るい文字」、Style.Light はその逆
+      await deps.setStatusBarStyle({ style: isLight ? Style.Light : Style.Dark })
       await deps.setStatusBarOverlaysWebView({ overlay: true })
     } catch {
       // Native chrome styling is optional on unsupported devices.

@@ -138,12 +138,14 @@ let hasObservedPlaybackPosition = false;
 
 const descHtml = ref<string>('');
 const errorMessage = ref<string>('');
-const tempInstanceUrl = sessionStorage.getItem('tempInstanceUrl');
-const embedInstanceUrl = ref(tempInstanceUrl || instanceStore.selectedInstanceUrl);
-
-if (tempInstanceUrl) {
-  sessionStorage.removeItem('tempInstanceUrl');
-}
+// 履歴・マイリスト等から開いた場合は ?instance= で接続先が渡される。
+// 無ければ選択中のインスタンスを使う。
+const instanceQuery = route.query['instance'];
+const embedInstanceUrl = ref(
+  typeof instanceQuery === 'string' && instanceQuery
+    ? instanceQuery
+    : instanceStore.selectedInstanceUrl
+);
 
 const pipSupported = computed(() => {
   if (Capacitor.getPlatform() === 'web') {

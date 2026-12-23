@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useInstanceStore } from './instanceStore'
+import { useSettingsStore } from './settingsStore'
 
 describe('instanceStore', () => {
   beforeEach(() => {
@@ -20,6 +21,36 @@ describe('instanceStore', () => {
     expect(store.instances).toEqual([{ name: 'Saved Instance', url: 'saved.example' }])
     expect(store.defaultInstanceUrl).toBe('810video.com')
     expect(store.selectedInstanceUrl).toBe('810video.com')
+  })
+
+  it('starts on the default instance chosen in settings', () => {
+    useSettingsStore().setDefaultInstanceUrl('mine.example')
+
+    const store = useInstanceStore()
+
+    expect(store.defaultInstanceUrl).toBe('mine.example')
+    expect(store.selectedInstanceUrl).toBe('mine.example')
+  })
+
+  it('switches to a new default immediately and falls back when it is blank', async () => {
+    const store = useInstanceStore()
+    const settingsStore = useSettingsStore()
+
+    settingsStore.setDefaultInstanceUrl('mine.example')
+    await nextTick()
+    expect(store.selectedInstanceUrl).toBe('mine.example')
+
+    settingsStore.setDefaultInstanceUrl('')
+    await nextTick()
+    expect(store.selectedInstanceUrl).toBe('810video.com')
+  })
+
+  it('reports whether the default instance is already in the saved list', () => {
+    const store = useInstanceStore()
+    expect(store.isDefaultInstanceSaved).toBe(false)
+
+    store.addInstance({ name: 'Default', url: '810video.com' })
+    expect(store.isDefaultInstanceSaved).toBe(true)
   })
 
   it('adds unique instances and ignores duplicate URLs', async () => {

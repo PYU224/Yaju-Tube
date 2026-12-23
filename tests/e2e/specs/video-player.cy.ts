@@ -2,7 +2,6 @@ import {
   DEFAULT_HOST,
   PRIMARY_HOST,
   SECOND_HOST,
-  expectSessionItem,
   expectStored,
   makeHistoryItem,
   makePlaylistItem,
@@ -17,10 +16,7 @@ import {
 } from '../support/helpers'
 
 function openPlayer(state: Parameters<typeof cy.visitApp>[1] = {}) {
-  cy.visitApp('/tabs/video/vid-0001', {
-    session: { tempInstanceUrl: PRIMARY_HOST },
-    ...state,
-  })
+  cy.visitApp(`/tabs/video/vid-0001?instance=${PRIMARY_HOST}`, state)
 }
 
 describe('video player page', () => {
@@ -97,17 +93,16 @@ describe('video player page', () => {
       stubVideoDetail(makeVideo({ name: 'Remote Video' }), SECOND_HOST)
       stubEmbed(SECOND_HOST)
 
-      cy.visitApp('/tabs/video/vid-0001', { session: { tempInstanceUrl: SECOND_HOST } })
+      cy.visitApp(`/tabs/video/vid-0001?instance=${SECOND_HOST}`)
       cy.wait('@videoDetail')
 
       cy.contains('ion-title', 'Remote Video').should('be.visible')
       cy.get('iframe')
         .should('have.attr', 'src')
         .and('contain', `https://${SECOND_HOST}/videos/embed/vid-0001`)
-      expectSessionItem('tempInstanceUrl', null)
     })
 
-    it('falls back to the selected instance when no override was stored', () => {
+    it('falls back to the selected instance when no instance is given', () => {
       stubVideoDetail(makeVideo(), DEFAULT_HOST)
       stubEmbed(DEFAULT_HOST)
 

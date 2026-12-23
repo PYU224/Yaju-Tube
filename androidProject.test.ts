@@ -44,6 +44,12 @@ describe('Android project metadata', () => {
     expect(instrumentedTest).toContain(`assertEquals("${appId}", appContext.getPackageName())`)
   })
 
+  it('keeps the Android versionName in step with package.json', () => {
+    const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
+
+    expect(readFileSync('./android/app/build.gradle', 'utf8')).toContain(`versionName = "${version}"`)
+  })
+
   it('uses Gradle assignment syntax for project-owned Android DSL properties', () => {
     const buildGradle = readFileSync('./android/app/build.gradle', 'utf8')
 

@@ -261,7 +261,7 @@ describe('tab2 video list', () => {
     })
 
     it('supports the remaining sort orders', () => {
-      stubQuery({ sort: 'hot' }, videoListBody([]), 'sortedHot')
+      stubQuery({ sort: '-hot' }, videoListBody([]), 'sortedHot')
       stubQuery({ sort: '-likes' }, videoListBody([]), 'sortedLikes')
 
       openVideoList()
