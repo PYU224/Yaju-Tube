@@ -32,8 +32,13 @@ version="$(sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" <<<"$badging")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 chmod 700 "$work"
-base64 --decode --ignore-garbage <<<"$KEYSTORE_BASE64" >"$work/keystore" ||
-  fail "ANDROID_KEYSTORE_BASE64 を読み取れません"
+invalid="ANDROID_KEYSTORE_BASE64 の内容がキーストアではありません。変換コマンドの文字ではなく、実行結果を登録してください"
+tr -d '[:space:]' <<<"$KEYSTORE_BASE64" | base64 --decode >"$work/keystore" 2>/dev/null || fail "$invalid"
+# 先頭のバイトで、JKS（feedfeed）かPKCS#12（30で始まる）かを確かめる
+case "$(head -c 4 "$work/keystore" | od -An -tx1 | tr -d ' ')" in
+  feedfeed | 30*) ;;
+  *) fail "$invalid" ;;
+esac
 
 "$tools/zipalign" -p 4 "$unsigned" "$work/aligned.apk"
 "$tools/apksigner" sign \
